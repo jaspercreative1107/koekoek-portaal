@@ -1,7 +1,9 @@
-# koekoek-portaal
+# Klantportaal Koekoek Creative
 
-Klantportalen van Koekoek Creative, gepubliceerd via GitHub Pages.
+De pagina waarop klanten van Koekoek Creative inloggen en zien wat er voor hen is gedaan.
 
-Elke map is het portaal van één klant: één HTML-bestand waarin de inhoud versleuteld staat.
-Zonder de link met de toegangscode is een portaal niet te lezen. De pagina's worden gebouwd
-vanuit de PPC OS-hub (`shared/klantportaal/build.mjs`), bewerk ze hier niet met de hand.
+- `index.html`, `app.js`: de pagina. Inloggen met e-mailadres en wachtwoord.
+- `supabase/migrations/`: de tabellen en de toegangsregels van de database. Supabase voert een nieuwe migratie door bij een push naar `main`.
+- `<klant>/index.html`: de oude, versleutelde pagina per klant. Verdwijnt als de klant is overgezet.
+
+Niets in deze repo is met de hand geschreven: alles komt uit `shared/klantportaal/` in de PPC OS-hub en wordt hier neergezet door `portaal.mjs app --publiceer`. In deze repo staan geen klantgegevens en geen geheime sleutels.
