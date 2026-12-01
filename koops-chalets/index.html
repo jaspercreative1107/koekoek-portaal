@@ -138,7 +138,7 @@ h3{margin:22px 0 0; font-size:15px; font-weight:700; color:var(--mint)}
 .row-meta{margin:2px 0 0; font-size:13px; color:var(--text-3)}
 
 .chip{flex:none; font-size:12px; font-weight:600; padding:3px 10px; border-radius:99px; white-space:nowrap}
-.chip.klaar{background:rgba(82,170,117,.24); color:var(--mint)}
+.chip.klaar{background:var(--green); color:#fff}
 .chip.bezig{background:rgba(245,158,11,.20); color:#fcd68a}
 .chip.gepland{background:rgba(255,255,255,.10); color:var(--text-2)}
 
@@ -178,6 +178,10 @@ tr:last-child td{border-bottom:0}
 .plan-acts{display:flex; align-items:center; gap:12px; margin-left:auto}
 .plan-uren{width:48px; text-align:right; font-size:13.5px; color:var(--text-2); white-space:nowrap; font-variant-numeric:tabular-nums}
 .plan .chip{width:82px; text-align:center; padding-left:0; padding-right:0}
+.plan li.is-klaar .plan-titel{color:var(--text-3)}
+.plan li.is-klaar .plan-uren{color:var(--text-3)}
+.plan li.is-bezig .plan-titel{font-weight:600}
+.vink{display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin-right:10px; border-radius:50%; background:rgba(82,170,117,.28); color:var(--mint); font-size:12px; font-weight:700; vertical-align:1px}
 .fig{margin:10px 0 0}
 .beeld{display:block; width:100%; height:auto; border-radius:10px; border:1px solid var(--line); cursor:zoom-in}
 figcaption{margin-top:10px; font-size:13.5px; color:var(--text-3)}
@@ -389,7 +393,7 @@ const planRij = i => {
   const idx = (D.planning || []).indexOf(i);
   let knop = null;
   if (i.taak) { knop = h('button', {class:'btn klein', type:'button'}, 'Bekijk taak'); knop.addEventListener('click', () => ga('taak', idx)); }
-  return h('li', null, h('span', {class:'plan-titel'}, i.titel), h('span', {class:'plan-acts'},
+  return h('li', {class:'is-' + (i.status || 'gepland')}, h('span', {class:'plan-titel'}, i.status === 'klaar' ? h('span', {class:'vink', 'aria-hidden':'true'}, '\u2713') : null, i.titel), h('span', {class:'plan-acts'},
     h('span', {class:'plan-uren'}, i.taak && i.taak.uren ? num(i.taak.uren) + ' uur' : ''), knop, chip(i.status, i.statusTekst)));
 };
 function figuur(b){
