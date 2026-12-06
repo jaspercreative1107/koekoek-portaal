@@ -288,7 +288,7 @@ function afvinkFormulier(i, li){
   const gew = urenInvoer(u.gewerkt, 'Uur gewerkt'), fac = urenInvoer(u.facturabel, 'Uur facturabel');
   const form = h('div', {class:'afvink intern'},
     h('div', {class:'uren-rij'}, h('label', null, 'Uur gewerkt', gew), h('label', null, 'Uur facturabel', fac)),
-    knop('✓ Vink af', 'btn hoofd groot', () => doe(async () => { await bewaarUren(i, urenGetal(gew), urenGetal(fac)); await zetTaakStatus(i, 'klaar'); })),
+    knop('✓ Vink af', 'btn hoofd btn-breed', () => doe(async () => { await bewaarUren(i, urenGetal(gew), urenGetal(fac)); await zetTaakStatus(i, 'klaar'); })),
     knop('Annuleer', 'tekstknop', () => form.remove()));
   form.addEventListener('keydown', e => { if (e.key === 'Enter') form.querySelector('.btn.hoofd').click(); if (e.key === 'Escape') form.remove(); });
   return form;
@@ -493,8 +493,8 @@ function beheerKaart(t){
       h('div', {class:'uren-rij'}, veld('Uur gewerkt', gew), veld('Uur facturabel', fac),
         knop('Bewaar uren', 'btn', () => doe(() => bewaarUren(t, urenGetal(gew), urenGetal(fac))))),
       t.status === 'klaar'
-        ? knop('Zet terug op gepland', 'btn groot', () => doe(() => zetTaakStatus(t, 'gepland')))
-        : knop('✓ Vink af', 'btn hoofd groot', () => doe(async () => { await bewaarUren(t, urenGetal(gew), urenGetal(fac)); await zetTaakStatus(t, 'klaar'); })),
+        ? knop('Zet terug op gepland', 'btn btn-breed', () => doe(() => zetTaakStatus(t, 'gepland')))
+        : knop('✓ Vink af', 'btn hoofd btn-breed', () => doe(async () => { await bewaarUren(t, urenGetal(gew), urenGetal(fac)); await zetTaakStatus(t, 'klaar'); })),
       veld('Notitie voor ons', notitie, 'De klant ziet dit niet. Wat hier staat, lezen we bij het begin van het werk.'),
       h('div', {class:'acts'},
         knop('Bewaar notitie', 'btn', () => doe(() => notitie.value.trim()
