@@ -217,7 +217,9 @@ const aantalConcepten = () => RIJEN.filter(r => !r.live || W[r.id]).length;
 function urenStand(){
   const a = D.afspraak, log = D.logboek.filter(e => !e._concept);
   if (!a || !a.maanden || !a.maanden.length) return null;
-  const som = f => log.filter(f).reduce((s,e) => s + (e.uren || 0), 0);
+  const plan = D.planning.filter(p => !p._concept && p.facturabel);
+  // Gewerkte uren van een maand = uren in het logboek + facturabele uren van afgevinkte taken in die maand.
+  const som = f => log.filter(e => f(e.datum)).reduce((s,e) => s + (e.uren || 0), 0) + plan.filter(p => f(p.maand)).reduce((s,p) => s + p.facturabel, 0);
   const vandaag = VANDAAG.slice(0,7);
   // Een gefactureerde maand zonder urenafspraak telt niet mee voor de urentegels.
   const metUren = a.maanden.filter(x => x.uren != null);
@@ -225,11 +227,12 @@ function urenStand(){
   const m = [...metUren].reverse().find(x => x.maand <= vandaag) || metUren[0];
   const mensen = {};
   log.filter(e => e.uren && e.datum.startsWith(m.maand)).forEach(e => { const w = e.wie || 'Jasper'; mensen[w] = (mensen[w] || 0) + e.uren; });
+  plan.filter(p => p.maand === m.maand).forEach(p => { mensen.Jasper = (mensen.Jasper || 0) + p.facturabel; });
   return { a, m, mensen, aantal: metUren.length,
-    gewerkt: som(e => e.datum.startsWith(m.maand)),
+    gewerkt: som(d => d.startsWith(m.maand)),
     totaal: a.maanden.reduce((s,x) => s + (x.uren || 0), 0),
-    alles: som(e => metUren.some(x => e.datum.startsWith(x.maand))),
-    perMaand: k => som(e => e.datum.startsWith(k)) };
+    alles: som(d => metUren.some(x => d.startsWith(x.maand))),
+    perMaand: k => som(d => d.startsWith(k)) };
 }
 const voortgang = (deel, geheel) => h('div', {class:'bar'}, h('b', {style:'width:' + Math.min(100, geheel ? deel / geheel * 100 : 0) + '%'}));
 
@@ -277,9 +280,11 @@ function detail(x){
 // Uren per taak, alleen voor de beheerder: gewerkt en facturabel.
 const urenGetal = el => { const v = el.value.trim().replace(',', '.'); return v === '' ? null : Math.max(0, Math.min(1000, +v)) || 0; };
 const urenInvoer = (waarde, label) => { const el = h('input', {class:'invoer uren-in', type:'text', inputmode:'decimal', 'aria-label':label, placeholder:'0'}); el.value = waarde == null ? '' : num(+waarde); return el; };
-const bewaarUren = (t, gewerkt, facturabel) => (gewerkt == null && facturabel == null)
-  ? db.weg('uren', 'item_id=eq.' + t.id)
-  : db.zet('uren', {item_id: t.id, klant_id: K.id, gewerkt, facturabel}, 'item_id');
+async function bewaarUren(t, gewerkt, facturabel){
+  if (gewerkt == null && facturabel == null) await db.weg('uren', 'item_id=eq.' + t.id);
+  else await db.zet('uren', {item_id: t.id, klant_id: K.id, gewerkt, facturabel}, 'item_id');
+  if ((t.facturabel ?? null) !== facturabel) await zetTaak(t, {facturabel});
+}
 const urenTekst = u => !u || (u.gewerkt == null && u.facturabel == null) ? '' :
   [u.gewerkt != null ? num(+u.gewerkt) + ' uur gewerkt' : null, u.facturabel != null ? num(+u.facturabel) + ' uur facturabel' : null].filter(Boolean).join(' · ');
 // Afvinken vraagt eerst de uren; terugzetten op gepland laat de uren staan.
@@ -314,7 +319,7 @@ const planRij = i => {
     uren ? h('span', {class:'plan-intern'}, uren) : null),
   h('span', {class:'plan-acts'},
     merk(i),
-    i.taak && !i.taak.uren && i.taak.inbegrepen ? h('span', {class:'plan-uren inbegrepen'}, 'Inbegrepen') : h('span', {class:'plan-uren'}, i.taak && i.taak.uren ? num(i.taak.uren) + ' uur' : ''),
+    i.taak && !i.taak.uren && i.taak.inbegrepen ? h('span', {class:'plan-uren inbegrepen'}, 'Inbegrepen') : h('span', {class:'plan-uren'}, i.facturabel ? num(i.facturabel) + ' uur gewerkt' : i.taak && i.taak.uren ? num(i.taak.uren) + ' uur' : ''),
     knop('Bekijk taak', 'btn klein', () => ga('taak', i.id)),
     chip(i.status || 'gepland', i.statusTekst)));
   return li;
@@ -471,17 +476,21 @@ function actiepuntFormulier(){
   return h('section', {class:'card intern fade', style:'margin-bottom:14px'},
     h('details', null, h('summary', null, h('span', {class:'btn'}, 'Actiepunt toevoegen')), form));
 }
-async function zetTaakStatus(t, st){
-  const data = Object.assign({}, rij(t.id).data, {status: st});
-  delete data.statusTekst;
-  await db.wijzig('items', 'id=eq.' + t.id, {data});
-  // Staat er een voorgestelde versie klaar, dan gaat de status daarin mee.
-  if (W[t.id]) { const v = Object.assign({}, W[t.id].data, {status: st}); delete v.statusTekst; await db.wijzig('wijzigingen', 'item_id=eq.' + t.id, {data: v}); }
+// Velden van een taak bijwerken (null = weghalen). Staat er een voorgestelde versie klaar, dan gaan de velden daarin mee.
+async function zetTaak(t, velden){
+  const pas = d => {
+    const x = Object.assign({}, d, velden);
+    Object.keys(velden).forEach(k => { if (velden[k] == null) delete x[k]; });
+    if ('status' in velden) delete x.statusTekst;
+    return x;
+  };
+  await db.wijzig('items', 'id=eq.' + t.id, {data: pas(rij(t.id).data)});
+  if (W[t.id]) await db.wijzig('wijzigingen', 'item_id=eq.' + t.id, {data: pas(W[t.id].data)});
 }
+const zetTaakStatus = (t, st) => zetTaak(t, {status: st});
 function beheerKaart(t){
   const r = rij(t.id);
   const status = h('select', {class:'invoer', 'aria-label':'Status'}, Object.entries(STATUS).map(([k, v]) => h('option', {value:k, selected: (t.status || 'gepland') === k ? true : null}, v)));
-  status.addEventListener('change', () => doe(() => zetTaakStatus(t, status.value)));
   const notitie = h('textarea', {class:'invoer', rows:'3', maxlength:'4000'});
   notitie.value = N[t.id] || '';
   const u = U[t.id] || {};
@@ -490,19 +499,21 @@ function beheerKaart(t){
     kaartKop('Beheer', h('span', {class:'row-meta'}, 'Alleen zichtbaar voor ons')),
     h('div', {class:'form'},
       veld('Status', status),
-      h('div', {class:'uren-rij'}, veld('Uur gewerkt', gew), veld('Uur facturabel', fac),
-        knop('Bewaar uren', 'btn', () => doe(() => bewaarUren(t, urenGetal(gew), urenGetal(fac))))),
+      h('div', {class:'uren-rij'}, veld('Uur gewerkt', gew), veld('Uur facturabel', fac)),
       t.status === 'klaar'
         ? knop('Zet terug op gepland', 'btn btn-breed', () => doe(() => zetTaakStatus(t, 'gepland')))
         : knop('✓ Vink af', 'btn hoofd btn-breed', () => doe(async () => { await bewaarUren(t, urenGetal(gew), urenGetal(fac)); await zetTaakStatus(t, 'klaar'); })),
       veld('Notitie voor ons', notitie, 'De klant ziet dit niet. Wat hier staat, lezen we bij het begin van het werk.'),
       h('div', {class:'acts'},
-        knop('Bewaar notitie', 'btn', () => doe(() => notitie.value.trim()
-          ? db.zet('notities', {item_id: t.id, klant_id: K.id, tekst: notitie.value.trim()}, 'item_id')
-          : db.weg('notities', 'item_id=eq.' + t.id))),
-        t._concept ? knop('Keur goed', 'btn hoofd', () => doe(() => db.rpc('goedkeuren', {p_item: t.id}))) : null,
-        knop('Verwijder taak', 'btn', () => confirm('Deze taak verwijderen? Reacties en notitie gaan mee weg.') &&
-          doe(() => db.weg('items', 'id=eq.' + t.id)).then(() => ga('planning'))))));
+        knop('Opslaan', 'btn hoofd', () => doe(async () => {
+          await bewaarUren(t, urenGetal(gew), urenGetal(fac));
+          if ((t.status || 'gepland') !== status.value) await zetTaakStatus(t, status.value);
+          const n = notitie.value.trim();
+          if (n !== (N[t.id] || '')) await (n ? db.zet('notities', {item_id: t.id, klant_id: K.id, tekst: n}, 'item_id') : db.weg('notities', 'item_id=eq.' + t.id));
+        })),
+        t._concept ? knop('Keur goed', 'btn', () => doe(() => db.rpc('goedkeuren', {p_item: t.id}))) : null),
+      knop('Verwijder taak', 'tekstknop verwijder', () => confirm('Deze taak verwijderen? Reacties en notitie gaan mee weg.') &&
+        doe(() => db.weg('items', 'id=eq.' + t.id)).then(() => ga('planning')))));
 }
 
 function taakPagina(t){
@@ -512,6 +523,9 @@ function taakPagina(t){
     k.resultaat ? h('section', {class:'card fade'}, h('h2', null, 'Wat jullie krijgen'), h('p', {class:'row-text'}, k.resultaat), linkKnoppen(k)) : null,
     (k.nietInScope || []).length ? h('section', {class:'card fade'}, h('h2', null, 'Hoort er niet bij'),
       h('ul', {class:'scope min'}, k.nietInScope.map(s => h('li', null, s)))) : null,
+    t.facturabel ? h('section', {class:'card fade'}, h('h2', null, 'Uren'),
+      h('p', {class:'row-text'}, num(t.facturabel) + ' uur gewerkt' + (a && a.toonTarief && a.uurtarief ? ', ' + eur(t.facturabel * a.uurtarief) + ' ex btw' : '')),
+      k.uren ? h('p', {class:'row-meta'}, num(k.uren) + ' uur afgesproken') : null) :
     k.uren ? h('section', {class:'card fade'}, h('h2', null, 'Uren'),
       h('p', {class:'row-text'}, num(k.uren) + ' uur afgesproken' + (a && a.toonTarief && a.uurtarief ? ', ' + eur(k.uren * a.uurtarief) + ' ex btw' : ''))) :
     k.inbegrepen ? h('section', {class:'card fade'}, h('h2', null, 'Uren'),
