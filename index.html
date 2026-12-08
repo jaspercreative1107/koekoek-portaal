@@ -178,7 +178,7 @@ tr:last-child td{border-bottom:0}
 .plan li{flex-wrap:wrap; align-items:center}
 .plan-titel{flex:1 1 180px; min-width:0}
 .plan-acts{display:flex; align-items:center; gap:12px; margin-left:auto}
-.plan-uren{width:48px; text-align:right; font-size:13.5px; color:var(--text-2); white-space:nowrap; font-variant-numeric:tabular-nums}
+.plan-uren{min-width:48px; text-align:right; font-size:13.5px; color:var(--text-2); white-space:nowrap; font-variant-numeric:tabular-nums}
 .plan .chip{min-width:82px; text-align:center}
 .plan li.is-klaar .plan-titel{color:var(--text-3)}
 .plan li.is-klaar .plan-uren{color:var(--text-3)}
@@ -373,7 +373,7 @@ textarea.invoer{display:block; width:100%; resize:vertical; min-height:74px}
 button.knopmerk{padding:0; background:none; color:inherit; font-family:inherit; cursor:pointer}
 button.knopmerk:hover{border-color:var(--mint)}
 .subtaak.is-klaar button.knopmerk{background:rgba(82,170,117,.28)}
-.plan-subs{list-style:none; margin:8px 0 0; padding:0; font-size:14px; font-weight:400; color:var(--text-2)}
+.plan-subs{flex:1 1 100%; list-style:none; margin:0; padding:0; font-size:14px; font-weight:400; color:var(--text-2)}
 .plan li .plan-subs li{display:flex; justify-content:flex-start; flex-wrap:nowrap; align-items:center; gap:10px; padding:3px 0; border-top:0; font-size:14px}
 .plan-subs .subtaak-merk{width:16px; height:16px; font-size:10px}
 .plan-subs li.is-klaar{color:var(--text-3)}
@@ -402,6 +402,6 @@ button.knopmerk:hover{border-color:var(--mint)}
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <main class="wrap" id="app"></main>
 <noscript><p style="padding:24px">Zet JavaScript aan om het klantportaal te openen.</p></noscript>
-<script src="app.js?v=632b04d304"></script>
+<script src="app.js?v=f2488942d0"></script>
 </body>
 </html>
