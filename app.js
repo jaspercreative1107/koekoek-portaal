@@ -193,7 +193,7 @@ async function bestanden(){
   const lijst = [];
   const neem = (b, map) => { if (b && b.bestand) lijst.push([b, K.id + '/' + map + '/' + veilig(b.bestand)]); };
   const perItem = x => {
-    if (x.taak) [x.taak.beeld].concat(x.taak.beelden || []).forEach(b => neem(b, x.id));
+    if (x.taak) [x.taak.beeld].concat(x.taak.beelden || [], trechterBeelden(x.taak)).forEach(b => neem(b, x.id));
     neem(x.beeld, x.id);
   };
   D.planning.forEach(perItem); D.logboek.forEach(perItem); Object.values(V).forEach(perItem);
@@ -564,6 +564,38 @@ function subtaken(t, log){
     })));
 }
 
+// Trechter: het campagneplan als driehoek. Bovenaan de breedste groep (wie nog moet kennismaken),
+// onderaan de smalste (wie klaar is om te starten). Klik op een laag en de advertenties klappen open.
+const trechterBeelden = k => ((k && k.funnel && k.funnel.lagen) || []).flatMap(l => (l.advertenties || []).map(a => a.beeld));
+function trechter(k){
+  const f = k.funnel, lagen = (f && f.lagen) || [];
+  if (!lagen.length) return null;
+  const n = lagen.length, w = y => 1 - 0.7 * y, rand = y => ((1 - w(y)) / 2 * 100).toFixed(2);
+  const vakken = lagen.map((l, i) => h('details', {class:'tr-laag', id:'tr-' + i},
+    h('summary', null,
+      h('span', {class:'tr-stip', style:'--tr:' + i / Math.max(1, n - 1)}, String(i + 1)),
+      h('span', {class:'tr-naam'}, l.fase),
+      h('span', {class:'row-meta'}, (l.advertenties || []).length === 1 ? '1 advertentie' : (l.advertenties || []).length + ' advertenties')),
+    h('div', {class:'tr-in'},
+      l.wie ? h('p', {class:'row-text'}, l.wie) : null,
+      (l.advertenties || []).map(a => h('div', {class:'tr-ad'},
+        h('p', {class:'tr-ad-kop'}, a.soort ? h('span', {class:'tr-soort'}, a.soort) : null, h('b', null, a.titel)),
+        a.tekst ? h('p', {class:'row-text'}, a.tekst) : null,
+        (a.punten || []).length ? h('ul', {class:'scope'}, a.punten.map(q => h('li', null, q))) : null,
+        figuur(a.beeld))))));
+  const driehoek = h('div', {class:'tr-vorm', role:'list'}, lagen.map((l, i) => {
+    const a = rand(i / n), b = rand((i + 1) / n);
+    const vak = h('button', {type:'button', class:'tr-vak', role:'listitem', style:'--tr:' + i / Math.max(1, n - 1) + ';padding-inline:' + (+b + 2) + '%;clip-path:polygon(' + a + '% 0,' + (100 - a) + '% 0,' + (100 - b) + '% 100%,' + b + '% 100%)'},
+      h('b', null, l.fase), l.kort ? h('span', null, l.kort) : null);
+    vak.addEventListener('click', () => { const d = document.getElementById('tr-' + i); if (d) { d.open = true; d.scrollIntoView({behavior:'smooth', block:'center'}); } });
+    return vak;
+  }));
+  return h('section', {class:'card fade', style:'margin-bottom:14px'},
+    h('h2', null, f.kop || 'Zo loopt de campagne'),
+    f.intro ? h('p', {class:'row-text'}, f.intro) : null,
+    h('div', {class:'tr'}, driehoek, h('div', {class:'tr-lagen'}, vakken)));
+}
+
 function taakPagina(t){
   const k = t.taak || {}, a = D.afspraak;
   const terug = knop('← Terug naar planning', 'meer', () => (history.state && history.state.binnen) ? history.back() : ga('planning'));
@@ -587,6 +619,7 @@ function taakPagina(t){
     h('div', {class:'taak-balk fade'}, terug, h('span', {class:'plan-acts'}, merk(t), chip(t.status || 'gepland', t.statusTekst))),
     k.verhaal ? h('section', {class:'card fade', style:'margin-bottom:14px'}, h('h2', null, 'Waar het om gaat'), h('p', {class:'verhaal'}, k.verhaal))
               : h('section', {class:'card fade', style:'margin-bottom:14px'}, h('p', {class:'empty', style:'margin:0'}, 'De uitwerking van deze taak volgt.')),
+    trechter(k),
     subs ? [subs, rechts.length ? h('div', {class: rechts.length > 1 ? 'cols' : 'stack', style:'margin-bottom:14px'}, rechts) : null]
     : scope && rechts.length ? h('div', {class:'cols'}, scope, h('div', {class:'stack'}, rechts))
       : scope || rechts.length ? h('div', {class:'stack', style:'margin-bottom:14px'}, scope, rechts) : null,
