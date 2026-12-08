@@ -316,6 +316,7 @@ const planRij = i => {
   const uren = beheer() ? urenTekst(U[i.id]) : '';
   li.append(
   h('span', {class:'plan-titel'}, beheer() ? taakVink(i, li) : i.status === 'klaar' ? h('span', {class:'vink', 'aria-hidden':'true'}, '✓') : null, i.titel,
+    subKlaar(i.taak) && i.status !== 'klaar' ? h('span', {class:'plan-sub'}, subKlaar(i.taak)) : null,
     uren ? h('span', {class:'plan-intern'}, uren) : null),
   h('span', {class:'plan-acts'},
     merk(i),
@@ -516,6 +517,29 @@ function beheerKaart(t){
         doe(() => db.weg('items', 'id=eq.' + t.id)).then(() => ga('planning')))));
 }
 
+// Subtaken: een taak in stukken, elk uit te klappen. De chip per stuk laat zien waar we staan.
+const subKlaar = k => { const l = (k && k.subtaken) || []; return l.length ? l.filter(x => x.status === 'klaar').length + ' van ' + l.length + ' klaar' : ''; };
+function subtaken(t, log){
+  const lijst = (t.taak || {}).subtaken || [];
+  if (!lijst.length) return null;
+  return h('section', {class:'card fade', style:'margin-bottom:14px'},
+    kaartKop('Wat we doen', h('span', {class:'row-meta'}, subKlaar(t.taak))),
+    h('div', {class:'subtaken'}, lijst.map(x => {
+      const st = x.status || 'gepland', gedaan = log.filter(e => e.subtaak === x.titel);
+      const leeg = !x.tekst && !(x.punten || []).length && !gedaan.length;
+      return h('details', {class:'subtaak is-' + st},
+        h('summary', null,
+          h('span', {class:'subtaak-merk', 'aria-hidden':'true'}, st === 'klaar' ? '✓' : ''),
+          h('span', {class:'subtaak-titel'}, x.titel),
+          chip(st, x.statusTekst)),
+        h('div', {class:'subtaak-in'},
+          x.tekst ? h('p', {class:'row-text'}, x.tekst) : null,
+          (x.punten || []).length ? h('ul', {class:'scope'}, x.punten.map(q => h('li', null, q))) : null,
+          gedaan.length ? [h('p', {class:'subtaak-kop'}, 'Gedaan'), h('ul', {class:'subtaak-log'}, gedaan.map(e => h('li', null, h('b', null, kort(e.datum)), e.tekst || e.titel)))] : null,
+          leeg ? h('p', {class:'row-meta'}, 'Staat gepland.') : null));
+    })));
+}
+
 function taakPagina(t){
   const k = t.taak || {}, a = D.afspraak;
   const terug = knop('← Terug naar planning', 'meer', () => (history.state && history.state.binnen) ? history.back() : ga('planning'));
@@ -534,11 +558,13 @@ function taakPagina(t){
   const scope = (k.scope || []).length ? h('section', {class:'card fade'}, h('h2', null, 'Wat we doen'),
     h('ul', {class:'scope'}, k.scope.map(s => h('li', null, s)))) : null;
   const log = logNieuwsteEerst().filter(e => e.taak === t.titel);
+  const subs = subtaken(t, log);
   return [
     h('div', {class:'taak-balk fade'}, terug, h('span', {class:'plan-acts'}, merk(t), chip(t.status || 'gepland', t.statusTekst))),
     k.verhaal ? h('section', {class:'card fade', style:'margin-bottom:14px'}, h('h2', null, 'Waar het om gaat'), h('p', {class:'verhaal'}, k.verhaal))
               : h('section', {class:'card fade', style:'margin-bottom:14px'}, h('p', {class:'empty', style:'margin:0'}, 'De uitwerking van deze taak volgt.')),
-    scope && rechts.length ? h('div', {class:'cols'}, scope, h('div', {class:'stack'}, rechts))
+    subs ? [subs, rechts.length ? h('div', {class: rechts.length > 1 ? 'cols' : 'stack', style:'margin-bottom:14px'}, rechts) : null]
+    : scope && rechts.length ? h('div', {class:'cols'}, scope, h('div', {class:'stack'}, rechts))
       : scope || rechts.length ? h('div', {class:'stack', style:'margin-bottom:14px'}, scope, rechts) : null,
     log.length ? h('section', {class:'card fade', style:'margin-bottom:14px'}, h('h2', null, 'Logboek van deze taak'), tijdlijn(log, true)) : null,
     k.beeld && k.beeld.src ? h('section', {class:'card fade', style:'margin-bottom:14px'}, h('h2', null, k.beeld.kop || 'Beginstand'), figuur(k.beeld)) : null,
@@ -559,7 +585,8 @@ function voorbeeld(soort, d){
     h('div', {class:'month'}, h('b', null, d.titel), h('span', null, cap(maandNaam(d.maand)) + ' · ' + STATUS[d.status || 'gepland'] + (k.uren ? ' · ' + num(k.uren) + ' uur' : ''))),
     N[d.id] ? h('p', {class:'row-meta'}, 'Notitie voor ons: ' + N[d.id]) : null,
     k.verhaal ? h('p', {class:'row-text'}, k.verhaal) : h('p', {class:'empty'}, 'Nog zonder verhaal en scope.'),
-    (k.scope || []).length ? [h('h3', null, 'Wat we doen'), h('ul', {class:'scope'}, k.scope.map(s => h('li', null, s)))] : null,
+    (k.subtaken || []).length ? [h('h3', null, 'Wat we doen'), h('ul', {class:'scope'}, k.subtaken.map(x => h('li', null, x.titel + ' (' + STATUS[x.status || 'gepland'].toLowerCase() + ')')))]
+    : (k.scope || []).length ? [h('h3', null, 'Wat we doen'), h('ul', {class:'scope'}, k.scope.map(s => h('li', null, s)))] : null,
     k.resultaat ? [h('h3', null, 'Wat jullie krijgen'), h('p', {class:'row-text'}, k.resultaat)] : null,
     (k.nietInScope || []).length ? [h('h3', null, 'Hoort er niet bij'), h('ul', {class:'scope min'}, k.nietInScope.map(s => h('li', null, s)))] : null,
     figuur(k.beeld), (k.beelden || []).map(figuur)

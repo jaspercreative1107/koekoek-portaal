@@ -345,6 +345,31 @@ textarea.invoer{display:block; width:100%; resize:vertical; min-height:74px}
 .todo button.box:hover{border-color:var(--mint)}
 .plan button.plan-box{display:inline-block; width:20px; height:20px; margin:0 10px 0 0; padding:0; border-radius:50%; border:1.5px solid var(--text-3); background:none; cursor:pointer; vertical-align:-4px}
 .plan button.plan-box:hover{border-color:var(--mint)}
+.plan-sub{display:block; margin:2px 0 0; font-size:13px; font-weight:400; color:var(--text-3)}
+.plan li:has(.plan-box) .plan-sub, .plan li:has(.vink) .plan-sub{margin-left:30px}
+.subtaken{margin-top:8px}
+.subtaak{margin:0; border-top:1px solid var(--line)}
+.subtaak:first-child{border-top:0}
+.subtaak summary{display:flex; align-items:center; gap:12px; width:100%; max-width:none; padding:13px 0; font-size:15.5px}
+.subtaak summary::after{content:"+"; flex:none; width:16px; text-align:center; font-weight:600; color:var(--mint)}
+.subtaak[open] summary::after{content:"\2212"}
+.subtaak summary:hover .subtaak-titel{color:var(--mint)}
+.subtaak-titel{flex:1 1 auto; min-width:0; font-weight:600}
+.subtaak.is-klaar .subtaak-titel{color:var(--text-2); font-weight:500}
+.subtaak-merk{flex:none; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; border:1.5px solid var(--text-3); font-size:12px; font-weight:700}
+.subtaak.is-klaar .subtaak-merk{border-color:transparent; background:rgba(82,170,117,.28); color:var(--mint)}
+.subtaak.is-bezig .subtaak-merk{border-color:var(--amber)}
+.subtaak .chip{min-width:82px; text-align:center}
+.subtaak-in{padding:0 0 16px 32px}
+.subtaak-in .row-text{margin-top:0}
+.subtaak-in .scope{margin-top:6px}
+.subtaak-in .scope li{padding:5px 0 5px 18px; border-top:0}
+.subtaak-in .scope li::before{top:14px; left:2px; width:5px; height:5px; border-radius:50%; background:var(--text-3)}
+@media (max-width:699px){ .subtaak summary{gap:9px} .subtaak .chip{min-width:0} .subtaak-in{padding-left:29px} .subtaak-log b{display:block} }
+.subtaak-kop{margin:14px 0 4px; font-size:13px; font-weight:600; color:var(--mint)}
+.subtaak-log{list-style:none; margin:0; padding:0; font-size:14.5px; color:var(--text-2)}
+.subtaak-log li{padding:3px 0}
+.subtaak-log b{display:inline-block; min-width:64px; font-weight:600; color:var(--text-3)}
 .plan-intern{display:block; margin:2px 0 0 30px; font-size:13px; font-weight:400; color:var(--text-3)}
 .plan li .afvink{flex:1 1 100%; display:flex; flex-direction:column; align-items:stretch; gap:12px; margin-top:8px; padding:12px 14px; border-radius:12px; border:1px dashed rgba(166,227,189,.4)}
 .afvink label,.uren-rij label{display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:500}
@@ -367,6 +392,6 @@ textarea.invoer{display:block; width:100%; resize:vertical; min-height:74px}
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <main class="wrap" id="app"></main>
 <noscript><p style="padding:24px">Zet JavaScript aan om het klantportaal te openen.</p></noscript>
-<script src="app.js?v=2f65303b65"></script>
+<script src="app.js?v=2219b5d183"></script>
 </body>
 </html>
