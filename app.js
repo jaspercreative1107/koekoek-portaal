@@ -316,7 +316,8 @@ const planRij = i => {
   const uren = beheer() ? urenTekst(U[i.id]) : '';
   li.append(
   h('span', {class:'plan-titel'}, beheer() ? taakVink(i, li) : i.status === 'klaar' ? h('span', {class:'vink', 'aria-hidden':'true'}, '✓') : null, i.titel,
-    subKlaar(i.taak) && i.status !== 'klaar' ? h('span', {class:'plan-sub'}, subKlaar(i.taak)) : null,
+    subKlaar(i.taak) && i.status !== 'klaar' ? h('ul', {class:'plan-subs'}, i.taak.subtaken.map((x, n) =>
+      h('li', {class:'is-' + (x.status || 'gepland')}, subMerk(i, x, n), h('span', null, x.titel)))) : null,
     uren ? h('span', {class:'plan-intern'}, uren) : null),
   h('span', {class:'plan-acts'},
     merk(i),
@@ -489,6 +490,28 @@ async function zetTaak(t, velden){
   if (W[t.id]) await db.wijzig('wijzigingen', 'item_id=eq.' + t.id, {data: pas(W[t.id].data)});
 }
 const zetTaakStatus = (t, st) => zetTaak(t, {status: st});
+// Een subtaak afvinken of terugzetten. Staat de taak zelf nog op gepland, dan gaat hij op bezig.
+async function zetSubtaak(t, n, st){
+  const pas = d => {
+    const k = structuredClone(d.taak || {}), s = (k.subtaken || [])[n];
+    if (!s) return d;
+    s.status = st; delete s.statusTekst;
+    const x = Object.assign({}, d, {taak: k});
+    if (st === 'klaar' && (x.status || 'gepland') === 'gepland') { x.status = 'bezig'; delete x.statusTekst; }
+    return x;
+  };
+  await db.wijzig('items', 'id=eq.' + t.id, {data: pas(rij(t.id).data)});
+  if (W[t.id]) await db.wijzig('wijzigingen', 'item_id=eq.' + t.id, {data: pas(W[t.id].data)});
+}
+// Het rondje voor een subtaak: voor ons een knop die afvinkt, voor de klant alleen een teken.
+function subMerk(t, x, n){
+  const st = x.status || 'gepland', klaar = st === 'klaar';
+  if (!beheer()) return h('span', {class:'subtaak-merk', 'aria-hidden':'true'}, klaar ? '✓' : '');
+  const b = knop(klaar ? '✓' : '', 'subtaak-merk knopmerk', ev => { ev.preventDefault(); ev.stopPropagation(); doe(() => zetSubtaak(t, n, klaar ? 'gepland' : 'klaar')); });
+  b.setAttribute('aria-label', (klaar ? 'Zet terug op gepland: ' : 'Vink af: ') + x.titel);
+  b.title = klaar ? 'Zet terug op gepland' : 'Vink af';
+  return b;
+}
 function beheerKaart(t){
   const r = rij(t.id);
   const status = h('select', {class:'invoer', 'aria-label':'Status'}, Object.entries(STATUS).map(([k, v]) => h('option', {value:k, selected: (t.status || 'gepland') === k ? true : null}, v)));
@@ -524,12 +547,12 @@ function subtaken(t, log){
   if (!lijst.length) return null;
   return h('section', {class:'card fade', style:'margin-bottom:14px'},
     kaartKop('Wat we doen', h('span', {class:'row-meta'}, subKlaar(t.taak))),
-    h('div', {class:'subtaken'}, lijst.map(x => {
+    h('div', {class:'subtaken'}, lijst.map((x, n) => {
       const st = x.status || 'gepland', gedaan = log.filter(e => e.subtaak === x.titel);
       const leeg = !x.tekst && !(x.punten || []).length && !gedaan.length;
       return h('details', {class:'subtaak is-' + st},
         h('summary', null,
-          h('span', {class:'subtaak-merk', 'aria-hidden':'true'}, st === 'klaar' ? '✓' : ''),
+          subMerk(t, x, n),
           h('span', {class:'subtaak-titel'}, x.titel),
           chip(st, x.statusTekst)),
         h('div', {class:'subtaak-in'},

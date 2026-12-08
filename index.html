@@ -369,7 +369,17 @@ textarea.invoer{display:block; width:100%; resize:vertical; min-height:74px}
 .subtaak-kop{margin:14px 0 4px; font-size:13px; font-weight:600; color:var(--mint)}
 .subtaak-log{list-style:none; margin:0; padding:0; font-size:14.5px; color:var(--text-2)}
 .subtaak-log li{padding:3px 0}
-.subtaak-log b{display:inline-block; min-width:64px; font-weight:600; color:var(--text-3)}
+.subtaak-log b{display:inline-block; min-width:64px; margin-right:12px; font-weight:600; color:var(--text-3)}
+button.knopmerk{padding:0; background:none; color:inherit; font-family:inherit; cursor:pointer}
+button.knopmerk:hover{border-color:var(--mint)}
+.subtaak.is-klaar button.knopmerk{background:rgba(82,170,117,.28)}
+.plan-subs{list-style:none; margin:8px 0 0; padding:0; font-size:14px; font-weight:400; color:var(--text-2)}
+.plan li .plan-subs li{display:flex; justify-content:flex-start; flex-wrap:nowrap; align-items:center; gap:10px; padding:3px 0; border-top:0; font-size:14px}
+.plan-subs .subtaak-merk{width:16px; height:16px; font-size:10px}
+.plan-subs li.is-klaar{color:var(--text-3)}
+.plan-subs li.is-klaar .subtaak-merk{border-color:transparent; background:rgba(82,170,117,.28); color:var(--mint)}
+.plan-subs li.is-bezig .subtaak-merk{border-color:var(--amber)}
+.plan li:has(.plan-box) .plan-subs, .plan li:has(.vink) .plan-subs{margin-left:30px}
 .plan-intern{display:block; margin:2px 0 0 30px; font-size:13px; font-weight:400; color:var(--text-3)}
 .plan li .afvink{flex:1 1 100%; display:flex; flex-direction:column; align-items:stretch; gap:12px; margin-top:8px; padding:12px 14px; border-radius:12px; border:1px dashed rgba(166,227,189,.4)}
 .afvink label,.uren-rij label{display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:500}
@@ -392,6 +402,6 @@ textarea.invoer{display:block; width:100%; resize:vertical; min-height:74px}
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <main class="wrap" id="app"></main>
 <noscript><p style="padding:24px">Zet JavaScript aan om het klantportaal te openen.</p></noscript>
-<script src="app.js?v=2219b5d183"></script>
+<script src="app.js?v=632b04d304"></script>
 </body>
 </html>
