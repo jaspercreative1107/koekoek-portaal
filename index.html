@@ -369,16 +369,16 @@ textarea.invoer{display:block; width:100%; resize:vertical; min-height:74px}
 .tr{display:grid; grid-template-columns:minmax(0,420px) 1fr; gap:24px; align-items:start; margin-top:14px}
 .tr-vorm{display:grid; gap:5px; position:sticky; top:20px}
 .tr-vak{--tr:0; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:86px; padding-block:8px; border:0; cursor:pointer; text-align:center; font:inherit; line-height:1.25;
-  color:color-mix(in srgb, var(--text) calc((1 - var(--tr)) * 100%), var(--ink-deep));
-  background:color-mix(in srgb, var(--mint) calc(var(--tr) * 100%), #12807a); transition:filter .2s var(--ease)}
+  color:var(--text); background:color-mix(in srgb, var(--mint) calc(var(--tr) * 100%), #12807a); transition:filter .2s var(--ease)}
+.tr-vak.licht,.tr-stip.licht{color:var(--ink-deep)}
 .tr-vak:hover{filter:brightness(1.12)}
 .tr-vak b{font-size:15px; font-weight:700}
 .tr-vak span{font-size:12.5px; opacity:.85}
 .tr-stip{--tr:0; flex:none; display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; font-size:12.5px; font-weight:700;
-  color:color-mix(in srgb, var(--text) calc((1 - var(--tr)) * 100%), var(--ink-deep)); background:color-mix(in srgb, var(--mint) calc(var(--tr) * 100%), #12807a)}
+  color:var(--text); background:color-mix(in srgb, var(--mint) calc(var(--tr) * 100%), #12807a)}
 .tr-laag{border-top:1px solid var(--line)}
 .tr-laag:first-child{border-top:0}
-.tr-laag summary{display:flex; align-items:center; gap:12px; padding:13px 0; cursor:pointer; list-style:none; font-size:15.5px}
+.tr-laag summary{display:flex; width:100%; max-width:none; align-items:center; gap:12px; padding:13px 0; cursor:pointer; list-style:none; font-size:15.5px}
 .tr-laag summary::-webkit-details-marker{display:none}
 .tr-laag summary::after{content:"+"; flex:none; width:16px; text-align:center; font-weight:600; color:var(--mint)}
 .tr-laag[open] summary::after{content:"\2212"}
@@ -431,6 +431,6 @@ button.knopmerk:hover{border-color:var(--mint)}
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <main class="wrap" id="app"></main>
 <noscript><p style="padding:24px">Zet JavaScript aan om het klantportaal te openen.</p></noscript>
-<script src="app.js?v=0947afe612"></script>
+<script src="app.js?v=95a9020701"></script>
 </body>
 </html>

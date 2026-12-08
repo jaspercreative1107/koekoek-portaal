@@ -573,7 +573,7 @@ function trechter(k){
   const n = lagen.length, w = y => 1 - 0.7 * y, rand = y => ((1 - w(y)) / 2 * 100).toFixed(2);
   const vakken = lagen.map((l, i) => h('details', {class:'tr-laag', id:'tr-' + i},
     h('summary', null,
-      h('span', {class:'tr-stip', style:'--tr:' + i / Math.max(1, n - 1)}, String(i + 1)),
+      h('span', {class:'tr-stip' + (i / Math.max(1, n - 1) >= 0.5 ? ' licht' : ''), style:'--tr:' + i / Math.max(1, n - 1)}, String(i + 1)),
       h('span', {class:'tr-naam'}, l.fase),
       h('span', {class:'row-meta'}, (l.advertenties || []).length === 1 ? '1 advertentie' : (l.advertenties || []).length + ' advertenties')),
     h('div', {class:'tr-in'},
@@ -585,7 +585,7 @@ function trechter(k){
         figuur(a.beeld))))));
   const driehoek = h('div', {class:'tr-vorm', role:'list'}, lagen.map((l, i) => {
     const a = rand(i / n), b = rand((i + 1) / n);
-    const vak = h('button', {type:'button', class:'tr-vak', role:'listitem', style:'--tr:' + i / Math.max(1, n - 1) + ';padding-inline:' + (+b + 2) + '%;clip-path:polygon(' + a + '% 0,' + (100 - a) + '% 0,' + (100 - b) + '% 100%,' + b + '% 100%)'},
+    const vak = h('button', {type:'button', class:'tr-vak' + (i / Math.max(1, n - 1) >= 0.5 ? ' licht' : ''), role:'listitem', style:'--tr:' + i / Math.max(1, n - 1) + ';padding-inline:' + (+b + 2) + '%;clip-path:polygon(' + a + '% 0,' + (100 - a) + '% 0,' + (100 - b) + '% 100%,' + b + '% 100%)'},
       h('b', null, l.fase), l.kort ? h('span', null, l.kort) : null);
     vak.addEventListener('click', () => { const d = document.getElementById('tr-' + i); if (d) { d.open = true; d.scrollIntoView({behavior:'smooth', block:'center'}); } });
     return vak;
