@@ -319,6 +319,7 @@ const planRij = i => {
     uren ? h('span', {class:'plan-intern'}, uren) : null),
   h('span', {class:'plan-acts'},
     merk(i),
+    i.taak && i.taak.prijs ? h('span', {class:'plan-uren'}, eur(i.taak.prijs)) :
     i.taak && !i.taak.uren && i.taak.inbegrepen ? h('span', {class:'plan-uren inbegrepen'}, 'Inbegrepen') : h('span', {class:'plan-uren'}, i.facturabel ? num(i.facturabel) + ' uur gewerkt' : i.taak && i.taak.uren ? num(i.taak.uren) + ' uur' : ''),
     knop('Bekijk taak', 'btn klein', () => ga('taak', i.id)),
     chip(i.status || 'gepland', i.statusTekst)));
@@ -603,6 +604,8 @@ function taakPagina(t){
     k.resultaat ? h('section', {class:'card fade'}, h('h2', null, 'Wat jullie krijgen'), h('p', {class:'row-text'}, k.resultaat), linkKnoppen(k)) : null,
     (k.nietInScope || []).length ? h('section', {class:'card fade'}, h('h2', null, 'Hoort er niet bij'),
       h('ul', {class:'scope min'}, k.nietInScope.map(s => h('li', null, s)))) : null,
+    k.prijs ? h('section', {class:'card fade'}, h('h2', null, 'Prijs'),
+      h('p', {class:'row-text'}, eur(k.prijs) + ' ex btw')) :
     t.facturabel ? h('section', {class:'card fade'}, h('h2', null, 'Uren'),
       h('p', {class:'row-text'}, num(t.facturabel) + ' uur gewerkt' + (a && a.toonTarief && a.uurtarief ? ', ' + eur(t.facturabel * a.uurtarief) + ' ex btw' : '')),
       k.uren ? h('p', {class:'row-meta'}, num(k.uren) + ' uur afgesproken') : null) :
