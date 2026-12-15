@@ -228,7 +228,10 @@ function urenStand(){
   const mensen = {};
   log.filter(e => e.uren && e.datum.startsWith(m.maand)).forEach(e => { const w = e.wie || 'Jasper'; mensen[w] = (mensen[w] || 0) + e.uren; });
   plan.filter(p => p.maand === m.maand).forEach(p => { mensen.Jasper = (mensen.Jasper || 0) + p.facturabel; });
+  // Werk dat los van de uren voor een vast bedrag is verkocht (taak.prijs).
+  const extra = f => D.planning.filter(p => !p._concept && p.taak && p.taak.prijs && f(p.maand)).reduce((s,p) => s + p.taak.prijs, 0);
   return { a, m, mensen, aantal: metUren.length,
+    extra: extra(() => true), extraMaand: k => extra(d => d === k),
     gewerkt: som(d => d.startsWith(m.maand)),
     totaal: a.maanden.reduce((s,x) => s + (x.uren || 0), 0),
     alles: som(d => metUren.some(x => d.startsWith(x.maand))),
@@ -242,7 +245,7 @@ function tegels(){
     const wie = Object.keys(u.mensen).length > 1 ? Object.entries(u.mensen).map(([w,x]) => w + ' ' + num(x)).join(' · ') : null;
     // Bij één maand met uren is er geen totaaltegel; dan staat het tarief op de maandtegel.
     const tarief = u.a.toonTarief && u.a.uurtarief
-      ? (u.alles ? num(u.alles) + ' uur × ' + eur(u.a.uurtarief) + ' = ' + eur(u.alles * u.a.uurtarief) + ' ex btw' : eur(u.a.uurtarief) + ' per uur, ex btw')
+      ? (u.alles ? num(u.alles) + ' uur × ' + eur(u.a.uurtarief) + ' = ' + eur(u.alles * u.a.uurtarief) + (u.extra ? ' + ' + eur(u.extra) + ' extra,' : '') + ' ex btw' : eur(u.a.uurtarief) + ' per uur, ex btw')
       : null;
     out.push(h('section', {class:'card tile fade'},
       h('p', {class:'label'}, 'Uren in ' + MAANDEN[+u.m.maand.slice(5,7) - 1]),
@@ -319,7 +322,7 @@ const planRij = i => {
     uren ? h('span', {class:'plan-intern'}, uren) : null),
   h('span', {class:'plan-acts'},
     merk(i),
-    i.taak && i.taak.prijs ? h('span', {class:'plan-uren'}, eur(i.taak.prijs)) :
+    i.taak && i.taak.prijs ? h('span', {class:'plan-uren'}, 'Extra ' + eur(i.taak.prijs)) :
     i.taak && !i.taak.uren && i.taak.inbegrepen ? h('span', {class:'plan-uren inbegrepen'}, 'Inbegrepen') : h('span', {class:'plan-uren'}, i.facturabel ? num(i.facturabel) + ' uur gewerkt' : i.taak && i.taak.uren ? num(i.taak.uren) + ' uur' : ''),
     knop('Bekijk taak', 'btn klein', () => ga('taak', i.id)),
     chip(i.status || 'gepland', i.statusTekst)));
@@ -604,7 +607,7 @@ function taakPagina(t){
     k.resultaat ? h('section', {class:'card fade'}, h('h2', null, 'Wat jullie krijgen'), h('p', {class:'row-text'}, k.resultaat), linkKnoppen(k)) : null,
     (k.nietInScope || []).length ? h('section', {class:'card fade'}, h('h2', null, 'Hoort er niet bij'),
       h('ul', {class:'scope min'}, k.nietInScope.map(s => h('li', null, s)))) : null,
-    k.prijs ? h('section', {class:'card fade'}, h('h2', null, 'Prijs'),
+    k.prijs ? h('section', {class:'card fade'}, h('h2', null, 'Extra verkocht'),
       h('p', {class:'row-text'}, eur(k.prijs) + ' ex btw')) :
     t.facturabel ? h('section', {class:'card fade'}, h('h2', null, 'Uren'),
       h('p', {class:'row-text'}, num(t.facturabel) + ' uur gewerkt' + (a && a.toonTarief && a.uurtarief ? ', ' + eur(t.facturabel * a.uurtarief) + ' ex btw' : '')),
@@ -717,7 +720,7 @@ const PAGINA = {
         const gewerkt = u ? u.perMaand(k) : 0;
         return h('section', {class:'card fade'},
           h('div', {class:'month'}, h('b', null, cap(maandNaam(k)) + (m && m.titel ? ' · ' + m.titel : '')),
-            m && m.uren != null ? h('span', null, num(gewerkt) + ' van ' + num(m.uren) + ' uur') : null,
+            m && m.uren != null ? h('span', null, num(gewerkt) + ' van ' + num(m.uren) + ' uur' + (u && u.extraMaand(k) ? ' · ' + eur(u.extraMaand(k)) + ' extra' : '')) : null,
             m && m.gefactureerd ? chip('klaar', 'Gefactureerd') : null),
           m && m.uren != null ? voortgang(gewerkt, m.uren) : null,
           rijen.length ? h('ul', {class:'plan'}, rijen.map(planRij))
