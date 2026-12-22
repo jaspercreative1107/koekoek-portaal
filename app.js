@@ -323,7 +323,7 @@ const planRij = i => {
   h('span', {class:'plan-acts'},
     merk(i),
     i.taak && i.taak.prijs ? h('span', {class:'plan-uren'}, 'Extra ' + eur(i.taak.prijs)) :
-    i.taak && !i.taak.uren && i.taak.inbegrepen ? h('span', {class:'plan-uren inbegrepen'}, 'Inbegrepen') : h('span', {class:'plan-uren'}, i.facturabel ? num(i.facturabel) + ' uur gewerkt' : i.taak && i.taak.uren ? num(i.taak.uren) + ' uur' : ''),
+    i.taak && !i.taak.uren && i.taak.inbegrepen ? h('span', {class:'plan-uren inbegrepen'}, 'Inbegrepen') : h('span', {class:'plan-uren'}, i.facturabel ? num(i.facturabel) + ' uur gewerkt' : i.taak && i.taak.uren ? num(i.taak.uren) + ' uur gepland' : ''),
     knop('Bekijk taak', 'btn klein', () => ga('taak', i.id)),
     chip(i.status || 'gepland', i.statusTekst)));
   // Subtaken als tweede regel onder de taak, zodat titel en knoppen op één lijn blijven.
