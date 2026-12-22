@@ -20,7 +20,7 @@ const BUCKET = 'portaal';
 
 const MAANDEN = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const DAGEN = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
-const STATUS = {klaar:'Klaar', bezig:'Bezig', gepland:'Gepland'};
+const STATUS = {klaar:'Klaar', bezig:'Bezig', gepland:'Gepland', onhold:'On hold'};
 const LIJST = {planning:'planning', oplevering:'opleveringen', actiepunt:'actiepunten', logboek:'logboek'};
 const SOORTNAAM = {planning:'Taak', oplevering:'Oplevering', actiepunt:'Actiepunt', logboek:'Logboek'};
 
