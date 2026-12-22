@@ -193,7 +193,7 @@ async function bestanden(){
   const lijst = [];
   const neem = (b, map) => { if (b && b.bestand) lijst.push([b, K.id + '/' + map + '/' + veilig(b.bestand)]); };
   const perItem = x => {
-    if (x.taak) [x.taak.beeld].concat(x.taak.beelden || [], trechterBeelden(x.taak)).forEach(b => neem(b, x.id));
+    if (x.taak) [x.taak.beeld].concat(x.taak.beelden || [], (x.taak.videos || []).flatMap(v => [v, v.poster]), trechterBeelden(x.taak)).forEach(b => neem(b, x.id));
     neem(x.beeld, x.id);
   };
   D.planning.forEach(perItem); D.logboek.forEach(perItem); Object.values(V).forEach(perItem);
@@ -618,11 +618,22 @@ function trechter(k){
     h('div', {class:'tr'}, driehoek, h('div', {class:'tr-lagen'}, vakken)));
 }
 
+// Opgeleverde video's, direct af te spelen op de taakpagina.
+function videoKaart(k){
+  const lijst = (k.videos || []).filter(v => v.src);
+  if (!lijst.length) return null;
+  return h('section', {class:'card fade', style:'margin-bottom:14px'},
+    h('h2', null, lijst.length === 1 ? 'Bekijk de video' : "Bekijk de video's"),
+    h('div', {class:'videos'}, lijst.map(v => h('figure', {class:'fig'},
+      h('video', {class:'video', src:v.src, poster:v.poster && v.poster.src || null, controls:'', playsinline:'', preload:'metadata', 'aria-label':v.titel}),
+      h('figcaption', null, v.titel)))));
+}
+
 function taakPagina(t){
   const k = t.taak || {}, a = D.afspraak;
   const terug = knop('← Terug naar planning', 'meer', () => (history.state && history.state.binnen) ? history.back() : ga('planning'));
   const rechts = [
-    k.resultaat ? h('section', {class:'card fade'}, h('h2', null, 'Wat jullie krijgen'), h('p', {class:'row-text'}, k.resultaat), linkKnoppen(k)) : null,
+    k.resultaat ? h('section', {class:'card fade'}, h('h2', null, 'Wat jullie krijgen'), h('p', {class:'row-text'}, k.resultaat), k.verhaal ? null : linkKnoppen(k)) : null,
     (k.nietInScope || []).length ? h('section', {class:'card fade'}, h('h2', null, 'Hoort er niet bij'),
       h('ul', {class:'scope min'}, k.nietInScope.map(s => h('li', null, s)))) : null,
     k.prijs ? h('section', {class:'card fade'}, h('h2', null, 'Extra verkocht'),
@@ -641,8 +652,9 @@ function taakPagina(t){
   const subs = subtaken(t, log);
   return [
     h('div', {class:'taak-balk fade'}, terug, h('span', {class:'plan-acts'}, merk(t), chip(t.status || 'gepland', t.statusTekst))),
-    k.verhaal ? h('section', {class:'card fade', style:'margin-bottom:14px'}, h('h2', null, 'Waar het om gaat'), h('p', {class:'verhaal'}, k.verhaal))
+    k.verhaal ? h('section', {class:'card fade', style:'margin-bottom:14px'}, h('h2', null, 'Waar het om gaat'), h('p', {class:'verhaal'}, k.verhaal), linkKnoppen(k))
               : h('section', {class:'card fade', style:'margin-bottom:14px'}, h('p', {class:'empty', style:'margin:0'}, 'De uitwerking van deze taak volgt.')),
+    videoKaart(k),
     trechter(k),
     subs ? [subs, rechts.length ? h('div', {class: rechts.length > 1 ? 'cols' : 'stack', style:'margin-bottom:14px'}, rechts) : null]
     : scope && rechts.length ? h('div', {class:'cols'}, scope, h('div', {class:'stack'}, rechts))
