@@ -265,6 +265,24 @@ function tegels(){
   return h('div', {class:'tiles'}, out);
 }
 
+// Waar de gewerkte uren van deze maand in zitten, per taak. Telt op tot hetzelfde getal als de urentegel.
+function urenVerdeling(){
+  const u = urenStand();
+  if (!u || !u.gewerkt) return null;
+  const rijen = D.planning.filter(p => !p._concept && p.facturabel && p.maand === u.m.maand)
+    .map(p => ({titel: p.titel, uren: p.facturabel, status: p.status || 'gepland', tekst: p.statusTekst, id: p.id}));
+  D.logboek.filter(e => !e._concept && e.uren && e.datum.startsWith(u.m.maand))
+    .forEach(e => rijen.push({titel: e.titel, uren: e.uren, status: 'klaar'}));
+  rijen.sort((x, y) => y.uren - x.uren);
+  return h('section', {class:'card fade', style:'margin-bottom:14px'},
+    kaartKop('Hier zitten de ' + num(u.gewerkt) + ' uur van ' + MAANDEN[+u.m.maand.slice(5,7) - 1] + ' in', meer('Planning', 'planning')),
+    h('ul', {class:'plan'}, rijen.map(r => h('li', null,
+      h('span', {class:'plan-titel'}, r.titel),
+      h('span', {class:'plan-acts'}, h('span', {class:'plan-uren'}, num(r.uren) + ' uur'),
+        r.id ? knop('Bekijk taak', 'btn klein', () => ga('taak', r.id)) : null, chip(r.status, r.tekst)))),
+      h('li', null, h('b', {class:'plan-titel'}, 'Totaal gewerkt'), h('b', {class:'plan-acts'}, num(u.gewerkt) + ' van ' + num(u.m.uren) + ' uur'))));
+}
+
 function detail(x){
   const kids = [];
   (x.alineas || []).forEach(t => kids.push(h('p', null, t)));
@@ -669,6 +687,7 @@ const PAGINA = {
         kaartKop(n === 1 ? 'Er staat 1 concept klaar' : 'Er staan ' + n + ' concepten klaar', meer('Bekijk en keur goed', 'concepten')),
         h('p', {class:'row-text'}, 'De klant ziet dit pas als je het hebt goedgekeurd.')) : null,
       tegels(),
+      urenVerdeling(),
       h('section', {class:'card fade', style:'margin-bottom:14px'}, kaartKop('Nu bezig', meer('Planning', 'planning')),
         bezig.length ? h('ul', {class:'plan'}, bezig.map(planRij)) : h('p', {class:'empty'}, 'Er loopt nu niets.')),
       h('section', {class:'card fade', style:'margin-bottom:14px'}, kaartKop('Laatst gedaan', meer('Hele logboek', 'logboek')),
