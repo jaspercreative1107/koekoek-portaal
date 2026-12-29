@@ -410,7 +410,8 @@ function tegels(){
     const wie = Object.keys(u.mensen).length > 1 ? Object.entries(u.mensen).map(([w,x]) => w + ' ' + num(x)).join(' · ') : null;
     // Bij één maand met uren is er geen totaaltegel; dan staat het tarief op de maandtegel.
     const tarief = u.a.toonTarief && u.a.uurtarief
-      ? (u.alles ? num(u.alles) + ' uur × ' + eur(u.a.uurtarief) + ' = ' + eur(u.alles * u.a.uurtarief) + (u.extra ? ' + ' + eur(u.extra) + ' extra,' : '') + ' ex btw' : eur(u.a.uurtarief) + ' per uur, ex btw')
+      ? (u.extra ? 'Afgesproken: ' + num(u.totaal) + ' uur × ' + eur(u.a.uurtarief) + ' = ' + eur(u.totaal * u.a.uurtarief) + ', plus ' + eur(u.extra) + ' extra = ' + eur(u.totaal * u.a.uurtarief + u.extra) + ' ex btw'
+        : u.alles ? num(u.alles) + ' uur × ' + eur(u.a.uurtarief) + ' = ' + eur(u.alles * u.a.uurtarief) + ' ex btw' : eur(u.a.uurtarief) + ' per uur, ex btw')
       : null;
     out.push(h('section', {class:'card tile fade'},
       h('p', {class:'label'}, 'Uren in ' + MAANDEN[+u.m.maand.slice(5,7) - 1]),
