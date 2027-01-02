@@ -231,7 +231,7 @@ function urenStand(){
   // Werk dat los van de uren voor een vast bedrag is verkocht (taak.prijs).
   const extra = f => D.planning.filter(p => !p._concept && p.taak && p.taak.prijs && f(p.maand)).reduce((s,p) => s + p.taak.prijs, 0);
   return { a, m, mensen, aantal: metUren.length,
-    extra: extra(() => true), extraMaand: k => extra(d => d === k),
+    extra: extra(k => metUren.some(x => x.maand === k)), extraMaand: k => extra(d => d === k),
     gewerkt: som(d => d.startsWith(m.maand)),
     totaal: a.maanden.reduce((s,x) => s + (x.uren || 0), 0),
     alles: som(d => metUren.some(x => d.startsWith(x.maand))),
